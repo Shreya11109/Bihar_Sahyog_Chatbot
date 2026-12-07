@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bihar Sahyog AI Assistant</title>
+<meta name="description" content="Official AI assistant for the Bihar Sahyog Portal — get help in English, Hindi and Hinglish.">
+
+<!-- Fonts: Manrope for UI headings, Inter for body/UI text, Hind for Devanagari script -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=Hind:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+
+<!-- Skip link for keyboard / screen-reader users -->
+<a class="skip-link" href="#composerInput">Skip to message input</a>
+
+<div class="app-shell">
+
+  <!-- ============================= HEADER ============================= -->
+  <header class="app-header" role="banner">
+    <div class="header-inner">
+
+      <div class="header-brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 48 48" width="30" height="30" fill="none">
+            <circle cx="24" cy="24" r="21" stroke="currentColor" stroke-width="2"/>
+            <circle cx="24" cy="24" r="2.6" fill="currentColor"/>
+            <g stroke="currentColor" stroke-width="1.4">
+              <line x1="24" y1="6" x2="24" y2="12"/>
+              <line x1="24" y1="36" x2="24" y2="42"/>
+              <line x1="6" y1="24" x2="12" y2="24"/>
+              <line x1="36" y1="24" x2="42" y2="24"/>
+              <line x1="11.5" y1="11.5" x2="15.5" y2="15.5"/>
+              <line x1="32.5" y1="32.5" x2="36.5" y2="36.5"/>
+              <line x1="11.5" y1="36.5" x2="15.5" y2="32.5"/>
+              <line x1="32.5" y1="15.5" x2="36.5" y2="11.5"/>
+            </g>
+          </svg>
+        </span>
+        <div class="brand-text">
+          <h1 class="brand-title">Bihar Sahyog <span>AI Assistant</span></h1>
+          <p class="brand-subtitle">Ask your questions in <em>English</em> &middot; <em lang="hi">हिन्दी</em> &middot; <em>Hinglish</em></p>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <div class="lang-pills" role="note" aria-label="Supported languages">
+          <span class="lang-pill">EN</span>
+          <span class="lang-pill" lang="hi">हि</span>
+          <span class="lang-pill">Hinglish</span>
+        </div>
+        <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to dark mode" aria-pressed="false">
+          <svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M4.5 12H2.1M21.9 12h-2.4M5.8 5.8l1.7 1.7M16.5 16.5l1.7 1.7M18.2 5.8l-1.7 1.7M7.5 16.5l-1.7 1.7"/></svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a6.8 6.8 0 0 0 10.5 10.5z"/></svg>
+        </button>
+      </div>
+
+    </div>
+    <div class="header-thread" aria-hidden="true"></div>
+  </header>
+
+  <!-- ============================= MAIN ============================= -->
+  <main class="chat-shell" role="main">
+
+    <div class="chat-scroll" id="chatScroll">
+      <div class="chat-inner">
+
+        <!-- ---------- Welcome screen ---------- -->
+        <section class="welcome-screen" id="welcomeScreen" aria-label="Welcome">
+          <div class="welcome-badge">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12l5 5L20 6"/></svg>
+            Grounded in official Bihar Sahyog Portal FAQs
+          </div>
+          <h2 class="welcome-title">Namaste 👋</h2>
+          <p class="welcome-text">
+            Welcome to the <strong>Bihar Sahyog AI Assistant</strong>. I can help you with
+            questions related to the Bihar Sahyog Portal — registration, complaints, payments,
+            documents and more.
+          </p>
+          <p class="welcome-hint">Ask me in English, <span lang="hi">हिन्दी</span> or Hinglish — type below or pick a question to start.</p>
+
+          <div class="suggestion-grid" id="suggestionGrid" role="group" aria-label="Example questions">
+            <!-- populated by JS -->
+          </div>
+        </section>
+
+        <!-- ---------- Message list ---------- -->
+        <ul class="message-list" id="messageList" aria-live="polite" aria-label="Conversation"></ul>
+
+        <!-- ---------- Typing indicator template ---------- -->
+        <div class="typing-row" id="typingRow" hidden aria-hidden="true">
+          <span class="msg-avatar msg-avatar--bot" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/></svg>
+          </span>
+          <div class="typing-bubble">
+            <span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span>
+          </div>
+        </div>
+
+        <!-- ---------- Connection error banner ---------- -->
+        <div class="error-banner" id="errorBanner" hidden role="alert">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><line x1="12" y1="7.5" x2="12" y2="13"/><circle cx="12" cy="16.5" r="0.9" fill="currentColor" stroke="none"/></svg>
+          <span>Unable to connect to Bihar Sahyog AI Assistant.</span>
+          <button type="button" id="retryButton" class="retry-btn">Retry</button>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ============================= COMPOSER ============================= -->
+    <div class="composer-dock">
+      <div class="composer-inner">
+
+        <div class="composer-toolbar">
+          <button type="button" class="ghost-btn" id="exportChatBtn" disabled>
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12M7 10l5 5 5-5M4 19h16"/></svg>
+            Export chat
+          </button>
+          <button type="button" class="ghost-btn ghost-btn--danger" id="clearChatBtn" disabled>
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M9 7V4.6A1.6 1.6 0 0 1 10.6 3h2.8A1.6 1.6 0 0 1 15 4.6V7M6 7l1 12.4A2 2 0 0 0 9 21h6a2 2 0 0 0 2-1.6L18 7"/></svg>
+            Clear chat
+          </button>
+        </div>
+
+        <form class="composer-form" id="composerForm">
+          <button type="button" class="icon-btn" id="attachBtn" disabled aria-label="Attach a file (coming soon)" title="Attachments coming soon">
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.5 12.6 12.7 20.4a4.6 4.6 0 0 1-6.5-6.5l7.8-7.8a3.1 3.1 0 0 1 4.4 4.4l-7.9 7.8a1.6 1.6 0 0 1-2.2-2.2l7.1-7.1"/></svg>
+          </button>
+
+          <label for="composerInput" class="sr-only">Ask your question</label>
+          <textarea
+            id="composerInput"
+            class="composer-input"
+            placeholder="Ask your question..."
+            rows="1"
+            aria-label="Type your question for the Bihar Sahyog AI Assistant"
+            maxlength="1000"
+          ></textarea>
+
+          <button type="submit" class="send-btn" id="sendButton" aria-label="Send message">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M4 12h15.5M13 5.5 19.5 12 13 18.5"/></svg>
+          </button>
+        </form>
+
+        <p class="composer-hint">Press <kbd>Enter</kbd> to send &middot; <kbd>Shift</kbd> + <kbd>Enter</kbd> for a new line</p>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ============================= FOOTER ============================= -->
+  <footer class="app-footer" role="contentinfo">
+    <p>Bihar Sahyog AI Assistant is an AI-based help facility and may not always be accurate. For official grievance filing, visit the Bihar Sahyog Portal.</p>
+    <p class="footer-helpline">Helpline: <a href="tel:18003456185">1800-345-6185</a></p>
+  </footer>
+
+</div>
+
+<!-- ---------- Templates (cloned by JS) ---------- -->
+<template id="tpl-user-message">
+  <li class="msg-row msg-row--user">
+    <div class="msg-bubble msg-bubble--user">
+      <p class="msg-text"></p>
+      <span class="msg-time"></span>
+    </div>
+  </li>
+</template>
+
+<template id="tpl-bot-message">
+  <li class="msg-row msg-row--bot">
+    <span class="msg-avatar msg-avatar--bot" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/></svg>
+    </span>
+    <div class="msg-col">
+      <div class="msg-bubble msg-bubble--bot">
+        <p class="msg-text"></p>
+        <div class="clarify-chips" hidden></div>
+      </div>
+      <div class="msg-meta">
+        <span class="msg-time"></span>
+        <span class="badge-row"></span>
+        <button type="button" class="details-toggle" hidden>View details</button>
+      </div>
+      <div class="msg-details" hidden></div>
+    </div>
+  </li>
+</template>
+
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
